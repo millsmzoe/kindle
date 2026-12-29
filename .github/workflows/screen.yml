@@ -1,0 +1,29 @@
+name: Make the Kindle pictures
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh kindle-app/test.sh
+      - run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          command -v convert || sudo apt-get install -y imagemagick
+          node render.js "$RUNNER_TEMP/screen"
+      # The pictures live alone on the "screen" branch, replaced each time, so history does not grow.
+      - env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/screen"
+          git init -q -b screen
+          git add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm 'Latest screen'
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" screen

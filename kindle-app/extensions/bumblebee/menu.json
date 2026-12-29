@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "name": "Bumble Bee",
+      "priority": 0,
+      "items": [
+        { "name": "1. Test picture and battery", "priority": 1, "action": "./bin/bee.sh test" },
+        { "name": "2. Start dashboard", "priority": 2, "action": "./bin/bee.sh start" },
+        { "name": "3. Stop dashboard", "priority": 3, "action": "./bin/bee.sh stop" }
+      ]
+    }
+  ]
+}
