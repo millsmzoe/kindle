@@ -4,7 +4,7 @@
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$DIR/config.sh"
 PIDFILE=${PIDFILE:-/tmp/bumblebee.pid}
-FBINK=${FBINK:-/mnt/us/libkh/bin/fbink}
+FBINK=${FBINK:-$(command -v fbink || echo /mnt/us/libkh/bin/fbink)}
 
 battery() {
   b=$(lipc-get-prop com.lab126.powerd battLevel 2>/dev/null) || b=$(gasgauge-info -c 2>/dev/null)

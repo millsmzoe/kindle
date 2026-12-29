@@ -7,8 +7,8 @@ const path = require('path');
 const assert = require('assert');
 
 (async () => {
-  const out = process.argv[2] || 'kindle-app/extensions/bumblebee/pictures';
-  const config = fs.readFileSync('kindle-app/extensions/bumblebee/config.sh', 'utf8');
+  const out = process.argv[2] || 'kindle-app/bumblebee/pictures';
+  const config = fs.readFileSync('kindle-app/bumblebee/config.sh', 'utf8');
   const setting = (name) => Number(config.match(new RegExp('^' + name + '=(\\d+)', 'm'))[1]);
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
