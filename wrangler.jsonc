@@ -3,5 +3,7 @@
   "name": "kindle",
   "compatibility_date": "2026-12-17",
   "observability": { "enabled": true },
-  "assets": { "directory": "." }
+  "assets": { "directory": "." },
+  // Cloudflare needs this to build a preview of a branch.
+  "previews": {}
 }
