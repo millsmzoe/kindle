@@ -110,10 +110,21 @@
     dots([[13, 27], [20, 27]], '#000', 2);
     dots([[32, 23], [33, 25], [31, 27]]);
 
-    pen('sun', 4);
-    ellipse(9, 7, 4.5, 4.5, white);
-    dots([[9, 0], [9, 14], [2, 7], [16, 7], [4, 2], [14, 2], [4, 12]], '#000', 1, 2);
-    ellipse(15, 13, 8, 4, function () { return '#ccc'; });
+    // The Kindle picture job calls this again with the real sky.
+    window.drawSky = function (sky) {
+      var el = document.getElementById('sun');
+      el.width = el.width;
+      pen('sun', 4);
+      if (sky === 'clear' || sky === 'partly') {
+        ellipse(9, 7, 4.5, 4.5, white);
+        dots([[9, 0], [9, 14], [2, 7], [16, 7], [4, 2], [14, 2], [4, 12]], '#000', 1, 2);
+      }
+      if (sky === 'partly') { ellipse(15, 13, 8, 4, function () { return '#ccc'; }); }
+      if (sky === 'cloud' || sky === 'rain' || sky === 'snow') { ellipse(12, 7, 10, 5, function () { return '#ccc'; }); }
+      if (sky === 'rain') { dots([[7, 14], [12, 14], [17, 14]], '#000', 1, 3); }
+      if (sky === 'snow') { dots([[7, 14], [12, 16], [17, 14]], '#000', 2, 2); }
+    };
+    drawSky('partly');
 
     pen('note', 4);
     px(3, 1, '#000', 7, 2);

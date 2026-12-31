@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sh kindle-app/test.sh && node news.js --test
+      - run: sh kindle-app/test.sh && node news.js --test && node song.js --test && node weather.js --test
       - run: |
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium

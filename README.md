@@ -3,7 +3,7 @@
 A black and white, retro pixel dashboard for a Kindle Paperwhite 4, with a bee companion.
 Plain HTML, CSS and JavaScript, with no build step.
 
-It is an example for now: everything shown is made up except the date and time.
+The website is still an example. The Kindle pictures show real weather, news and a song; the reminder is made up.
 
 | Page | File |
 | --- | --- |
@@ -38,5 +38,12 @@ To check the app on a computer, run `sh kindle-app/test.sh`.
 The news box is real in the Kindle pictures: a BBC UK headline, an IEEE Spectrum robotics or aerospace
 story, and weather warnings for South East England from [MeteoAlarm](https://meteoalarm.org). They update hourly.
 To check the feed reading, run `node news.js --test`.
+
+The weather is real too: Worthing, from [Open-Meteo](https://open-meteo.com) (to move it, change the
+numbers in `weather.js`). The bee's message follows it.
+
+The song of the day is real too. Every other day it is a song from Zoe's public Spotify playlists,
+and in between it is a new one picked to match them. Scan the code on the screen with the search
+camera in the Spotify app to play it. The playlists and the new songs are listed in `song.js`.
 
 Fonts: VT323 and Press Start 2P. Their licences are in `fonts/`.
