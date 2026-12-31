@@ -5,3 +5,8 @@
 .wrangler
 wrangler.jsonc
 README.md
+kindle-app
+render.js
+.github
+.gitattributes
+node_modules

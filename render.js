@@ -1,0 +1,42 @@
+// Turns index.html into the two pictures the Kindle shows. Run: node render.js <output folder>
+// Needs Playwright and ImageMagick.
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+(async () => {
+  const out = process.argv[2] || 'kindle-app/bumblebee/pictures';
+  const config = fs.readFileSync('kindle-app/bumblebee/config.sh', 'utf8');
+  const setting = (name) => Number(config.match(new RegExp('^' + name + '=(\\d+)', 'm'))[1]);
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch();
+  // 536 x 724 at double size is the Paperwhite 4 screen, 1072 x 1448.
+  const page = await browser.newPage({ viewport: { width: 536, height: 724 }, deviceScaleFactor: 2, timezoneId: 'Europe/London' });
+  for (const low of [false, true]) {
+    await page.goto('file://' + path.resolve('index.html'));
+    await page.evaluate(() => document.fonts.ready);
+    const slot = await page.evaluate((low) => {
+      // A picture can't be tapped, so no button.
+      document.querySelector('.listen').style.visibility = 'hidden';
+      // It can't keep time either, and the Kindle writes the real battery number itself.
+      document.getElementById('time').textContent = '';
+      const cell = document.querySelector('.battery').closest('td').nextElementSibling;
+      cell.textContent = '';
+      cell.style.width = '70px';
+      document.querySelector('.battery div').style.width = low ? '18%' : '100%';
+      if (low) document.querySelector('.bubble').innerHTML = '<div class="hello">Bzz...<br>So sleepy</div>Battery low. Charge me!';
+      const r = cell.getBoundingClientRect();
+      return { x: r.left * 2, y: (r.top + r.height / 2) * 2, height: document.body.scrollHeight };
+    }, low);
+    assert(slot.height <= 724, 'page is too tall for the screen: ' + slot.height);
+    assert(Math.abs(setting('BATTERY_X') - slot.x) <= 12 && Math.abs(setting('BATTERY_Y') + 16 - slot.y) <= 12,
+      'set BATTERY_X=' + Math.round(slot.x) + ' BATTERY_Y=' + Math.round(slot.y - 16) + ' in config.sh');
+    const file = path.join(out, low ? 'dash-low.png' : 'dash.png');
+    await page.screenshot({ path: file });
+    // The Kindle wants plain 8-bit greyscale with no transparency.
+    execFileSync('convert', [file, '-colorspace', 'Gray', '-depth', '8', '-define', 'png:color-type=0', file]);
+  }
+  await browser.close();
+})().catch((e) => { console.error(e.message); process.exit(1); });

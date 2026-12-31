@@ -13,4 +13,23 @@ It is an example for now: everything shown is made up except the date and time.
 The Kindle's browser is old, so the scripts avoid newer JavaScript and the layout uses tables.
 To see it on your computer, download the repository and double-click `index.html`.
 
+## Kindle app (needs a jailbroken Kindle)
+
+The app shows the dashboard as a full screen picture and writes the real battery level on it.
+It has not been tried on a Kindle yet.
+
+1. Jailbreak the Kindle.
+2. On GitHub, press **Code**, then **Download ZIP**, and unzip it.
+3. Plug the Kindle into your computer. Copy the folder `kindle-app/bumblebee` to the top level of the Kindle.
+4. Copy the three files inside `kindle-app/documents` into the Kindle's `documents` folder, then eject the Kindle.
+5. In the library, tap **Bumble Bee 1 - Test picture and battery**. This works without Wi-Fi.
+   If the battery number is tiny and in the top corner, the drawing tool (FBInk) was not found.
+6. When the test looks right, tap **Bumble Bee 2 - Start dashboard**. It downloads a new picture every hour.
+
+To get out, tap **Bumble Bee 3 - Stop dashboard**, or restart the Kindle (hold the power button).
+Nothing starts by itself. While running, the Kindle stays awake, so the battery drains faster.
+
+Settings are in `config.sh`. The pictures are made by GitHub Actions and saved on the `screen` branch.
+To check the app on a computer, run `sh kindle-app/test.sh`.
+
 Fonts: VT323 and Press Start 2P. Their licences are in `fonts/`.
