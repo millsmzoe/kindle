@@ -27,7 +27,8 @@ It has not been tried on a Kindle yet.
    If the battery number is tiny and in the top corner, the drawing tool (FBInk) was not found.
 6. When the test looks right, tap **Bumble Bee 2 - Start dashboard**. It downloads a new picture every hour.
 
-To get out, tap **Bumble Bee 3 - Stop dashboard**, or restart the Kindle (hold the power button).
+While the dashboard runs, the Kindle's own screens are switched off, so you can't tap anything.
+**To get out, hold the power button until the Kindle restarts** (about 40 seconds).
 Nothing starts by itself. While running, the Kindle stays awake, so the battery drains faster.
 
 Settings are in `config.sh`. The pictures are made by GitHub Actions and saved on the `screen` branch.

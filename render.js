@@ -25,14 +25,19 @@ const assert = require('assert');
       const cell = document.querySelector('.battery').closest('td').nextElementSibling;
       cell.textContent = '';
       cell.style.width = '70px';
-      document.querySelector('.battery div').style.width = low ? '18%' : '100%';
+      // The icon is left empty: the Kindle fills it to the real level.
+      document.querySelector('.battery div').style.width = '0';
       if (low) document.querySelector('.bubble').innerHTML = '<div class="hello">Bzz...<br>So sleepy</div>Battery low. Charge me!';
       const r = cell.getBoundingClientRect();
-      return { x: r.left * 2, y: (r.top + r.height / 2) * 2, height: document.body.scrollHeight };
+      const icon = document.querySelector('.battery').getBoundingClientRect();
+      // 3px border and 2px padding on each side.
+      const bar = { BAR_X: (icon.left + 5) * 2, BAR_Y: (icon.top + 5) * 2, BAR_WIDTH: (icon.width - 10) * 2, BAR_HEIGHT: (icon.height - 10) * 2 };
+      return { bar, x: r.left * 2, y: (r.top + r.height / 2) * 2, height: document.body.scrollHeight };
     }, low);
     assert(slot.height <= 724, 'page is too tall for the screen: ' + slot.height);
     assert(Math.abs(setting('BATTERY_X') - slot.x) <= 12 && Math.abs(setting('BATTERY_Y') + 16 - slot.y) <= 12,
       'set BATTERY_X=' + Math.round(slot.x) + ' BATTERY_Y=' + Math.round(slot.y - 16) + ' in config.sh');
+    for (const [name, value] of Object.entries(slot.bar)) assert(setting(name) === Math.round(value), 'set ' + name + '=' + Math.round(value) + ' in config.sh');
     const file = path.join(out, low ? 'dash-low.png' : 'dash.png');
     await page.screenshot({ path: file });
     // The Kindle wants plain 8-bit greyscale with no transparency.

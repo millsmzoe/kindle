@@ -5,7 +5,7 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 cp -r "$(dirname "$0")/bumblebee" "$T/app"
 mkdir "$T/bin"
-for cmd in eips lipc-set-prop; do
+for cmd in eips lipc-set-prop initctl; do
   printf '#!/bin/sh\necho "%s $*" >>"%s/calls"\n' "$cmd" "$T" >"$T/bin/$cmd"
 done
 printf '#!/bin/sh\necho "$LEVEL"\n' >"$T/bin/lipc-get-prop"
@@ -19,10 +19,17 @@ export LEVEL=80; run test; has 'pictures/dash.png'; has 'Battery: 80%'
 export LEVEL=20; run test; has 'pictures/dash-low.png'
 export LEVEL=oops; run test; has 'Battery: unknown'
 export LEVEL=80
+# With FBInk, the icon is filled to the battery level, and never with a zero width.
+printf '#!/bin/sh\necho "fbink $*" >>"%s/calls"\n' "$T" >"$T/bin/fakeink"; chmod +x "$T/bin/fakeink"
+export FBINK="$T/bin/fakeink"
+export LEVEL=50; run test; has 'width=48,'
+export LEVEL=0; run test
+if grep -q -- ' -k ' "$T/calls"; then echo "FAIL: drew an empty bar"; exit 1; fi
+export FBINK="$T/none" LEVEL=80
 cp "$T/app/pictures/dash.png" "$T/before.png"
-run start; sleep 1; has 'preventScreenSaver 1'; has 'pictures/dash.png'
+run start; sleep 1; has 'preventScreenSaver 1'; has 'initctl stop lab126_gui'; has 'pictures/dash.png'
 cmp "$T/before.png" "$T/app/pictures/dash.png"   # a failed download keeps the old picture
-pid=$(cat "$PIDFILE"); run stop; has 'preventScreenSaver 0'
+pid=$(cat "$PIDFILE"); run stop; has 'preventScreenSaver 0'; has 'initctl start lab126_gui'
 sleep 1
 # A finished process can linger as "Z" until the computer tidies it away.
 if ps -o stat= -p "$pid" | grep -qv Z; then echo "FAIL: still running after stop"; exit 1; fi
