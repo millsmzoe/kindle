@@ -3,6 +3,8 @@
 # Nothing here starts by itself, so restarting the Kindle always gets you out.
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$DIR/config.sh"
+# Opening a shortcut makes the Kindle repaint its own screen, so wait before drawing over it.
+DELAY=${DELAY:-6}
 PIDFILE=${PIDFILE:-/tmp/bumblebee.pid}
 FBINK=${FBINK:-$(command -v fbink || echo /mnt/us/libkh/bin/fbink)}
 
@@ -49,6 +51,7 @@ stop() {
 loop() {
   # Stop must also end the wait, not leave it running.
   trap 'kill $! 2>/dev/null; exit' TERM
+  sleep "$DELAY" & wait $!
   while :; do
     fetch dash.png
     fetch dash-low.png
@@ -58,7 +61,7 @@ loop() {
 }
 
 case $1 in
-  test) show ;;
+  test) (sleep "$DELAY"; show) >"$DIR/log.txt" 2>&1 </dev/null & ;;
   start)
     stop
     lipc-set-prop com.lab126.powerd preventScreenSaver 1

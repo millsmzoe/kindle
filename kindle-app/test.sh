@@ -11,8 +11,8 @@ done
 printf '#!/bin/sh\necho "$LEVEL"\n' >"$T/bin/lipc-get-prop"
 printf '#!/bin/sh\nexit 1\n' >"$T/bin/curl"
 chmod +x "$T/bin/"*
-export PATH="$T/bin:$PATH" PIDFILE="$T/pid" FBINK="$T/none"
-run() { : >"$T/calls"; sh "$T/app/bin/bee.sh" "$1"; }
+export PATH="$T/bin:$PATH" PIDFILE="$T/pid" FBINK="$T/none" DELAY=0
+run() { : >"$T/calls"; sh "$T/app/bin/bee.sh" "$1"; sleep 1; }
 has() { grep -q -- "$1" "$T/calls" || { echo "FAIL: expected $1"; cat "$T/calls"; exit 1; }; }
 
 export LEVEL=80; run test; has 'pictures/dash.png'; has 'Battery: 80%'
