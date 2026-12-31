@@ -1,6 +1,7 @@
 #!/bin/sh
 # Bumble Bee dashboard for a jailbroken Kindle. Usage: bee.sh test|start|stop
-# Nothing here starts by itself, so restarting the Kindle always gets you out.
+# While the dashboard runs, the Kindle's own screens are switched off so they can't draw over it.
+# Nothing here starts by itself, so restarting the Kindle (hold the power button) always gets you out.
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$DIR/config.sh"
 # Opening a shortcut makes the Kindle repaint its own screen, so wait before drawing over it.
@@ -35,6 +36,9 @@ show() {
   text=${level:+$level%}
   if [ -x "$FBINK" ]; then
     "$FBINK" -q -S 4 -X "$BATTERY_X" -Y "$BATTERY_Y" "${text:-?}"
+    # Fill the battery icon to match. A width of 0 would mean "whole screen" to FBInk, so skip it.
+    fill=$((BAR_WIDTH * ${level:-0} / 100))
+    [ "$fill" -gt 0 ] && "$FBINK" -q -B BLACK -k "top=$BAR_Y,left=$BAR_X,width=$fill,height=$BAR_HEIGHT"
   else
     eips 1 1 "Battery: ${text:-unknown}"
   fi
@@ -44,6 +48,7 @@ stop() {
   [ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null
   rm -f "$PIDFILE"
   lipc-set-prop com.lab126.powerd preventScreenSaver 0
+  initctl start lab126_gui >/dev/null 2>&1
 }
 
 # shortcut: the Kindle stays awake between refreshes, which uses more battery.
@@ -65,8 +70,15 @@ case $1 in
   start)
     stop
     lipc-set-prop com.lab126.powerd preventScreenSaver 1
-    loop >"$DIR/log.txt" 2>&1 &
+    # A separate session, so switching off the Kindle's screens doesn't end the dashboard too.
+    $(command -v setsid) sh "$DIR/bin/bee.sh" run >"$DIR/log.txt" 2>&1 </dev/null &
     echo $! >"$PIDFILE"
+    ;;
+  run)
+    trap '' HUP
+    sleep "$DELAY"
+    initctl stop lab126_gui
+    loop
     ;;
   stop)
     stop
