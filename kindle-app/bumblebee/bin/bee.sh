@@ -5,7 +5,7 @@
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$DIR/config.sh"
 # Opening a shortcut makes the Kindle repaint its own screen, so wait before drawing over it.
-DELAY=${DELAY:-6}
+DELAY=${DELAY:-2}
 PIDFILE=${PIDFILE:-/tmp/bumblebee.pid}
 INPUT=${INPUT:-/dev/input/event*}
 FBINK=${FBINK:-$(command -v fbink || echo /mnt/us/libkh/bin/fbink)}
@@ -36,7 +36,6 @@ show() {
   if [ "$1" = quiet ]; then
     eips -g "$DIR/pictures/$name"
   else
-    eips -c
     eips -f -g "$DIR/pictures/$name"
   fi
   text=${level:+$level%}
@@ -61,10 +60,16 @@ stop() {
 loop() {
   # Stop must also end the wait, not leave it running.
   trap 'kill $! 2>/dev/null; exit' TERM
+  # No second flash straight after opening: the first download is drawn quietly.
+  mode=quiet
   while :; do
     fetch dash.png
     fetch dash-low.png
-    show
+    show $mode
+    mode=full
+    # The Kindle may still be painting its own screen just after opening.
+    sleep 3 & wait $!
+    show quiet
     waited=0
     while [ "$waited" -lt "$REFRESH" ]; do
       sleep "$REDRAW" & wait $!
@@ -91,7 +96,7 @@ case $1 in
     trap 'trap "" TERM; kill 0; [ "$(cat "$PIDFILE" 2>/dev/null)" = $$ ] && stop; lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home; exit' TERM
     loop &
     loop_pid=$!
-    sleep "$DELAY"
+    sleep 1 # so the tap that opened the app does not close it
     # The first touch or button press closes the dashboard. $INPUT is unquoted to expand the *.
     for device in $INPUT; do
       (dd if="$device" of=/dev/null bs=64 count=1 2>/dev/null && echo "closed by $device" && kill -TERM $$) &
