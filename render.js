@@ -20,8 +20,9 @@ const assert = require('assert');
     const slot = await page.evaluate((low) => {
       // A picture can't be tapped, so no button.
       document.querySelector('.listen').style.visibility = 'hidden';
-      // It can't keep time either, and the Kindle writes the real battery number itself.
-      document.getElementById('time').textContent = '';
+      // It can't keep time either, so the corner holds the close button instead.
+      // A tap anywhere closes the dashboard; the X is there to say so.
+      document.getElementById('time').innerHTML = '<span style="position:absolute;top:3px;right:8px;border:3px solid #000;padding:2px 4px;font-size:12px">X</span>';
       const cell = document.querySelector('.battery').closest('td').nextElementSibling;
       cell.textContent = '';
       cell.style.width = '70px';

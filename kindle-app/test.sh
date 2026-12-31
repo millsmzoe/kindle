@@ -11,7 +11,8 @@ done
 printf '#!/bin/sh\necho "$LEVEL"\n' >"$T/bin/lipc-get-prop"
 printf '#!/bin/sh\nexit 1\n' >"$T/bin/curl"
 chmod +x "$T/bin/"*
-export PATH="$T/bin:$PATH" PIDFILE="$T/pid" FBINK="$T/none" DELAY=0
+export PATH="$T/bin:$PATH" PIDFILE="$T/pid" FBINK="$T/none" DELAY=0 INPUT="$T/touch"
+mkfifo "$INPUT"
 run() { : >"$T/calls"; sh "$T/app/bin/bee.sh" "$1"; sleep 1; }
 has() { grep -q -- "$1" "$T/calls" || { echo "FAIL: expected $1"; cat "$T/calls"; exit 1; }; }
 
@@ -33,6 +34,12 @@ pid=$(cat "$PIDFILE"); run stop; has 'preventScreenSaver 0'; has 'initctl start 
 sleep 1
 # A finished process can linger as "Z" until the computer tidies it away.
 if ps -o stat= -p "$pid" | grep -qv Z; then echo "FAIL: still running after stop"; exit 1; fi
+# A touch ends the dashboard and brings the Kindle's screens back.
+run start; sleep 1; pid=$(cat "$PIDFILE"); : >"$T/calls"
+echo tap >"$INPUT"; sleep 1
+has 'initctl start lab126_gui'; has 'preventScreenSaver 0'
+if ps -o stat= -g "$pid" | grep -qv Z; then echo "FAIL: still running after a tap"; exit 1; fi
+
 # Each book-like shortcut must run a command that exists.
 for f in "$(dirname "$0")"/documents/*.sh; do
   cmd=$(sed -n 's|^sh /mnt/us/bumblebee/bin/bee.sh ||p' "$f")
