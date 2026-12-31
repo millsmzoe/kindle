@@ -1,12 +1,14 @@
 #!/bin/sh
 # Bumble Bee dashboard for a jailbroken Kindle. Usage: bee.sh test|start|stop
 # While the dashboard runs, the Kindle's own screens are switched off so they can't draw over it.
-# Nothing here starts by itself, so restarting the Kindle (hold the power button) always gets you out.
+# Tap the screen to get back. Nothing here starts by itself, so restarting the Kindle
+# (hold the power button) also always gets you out.
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$DIR/config.sh"
 # Opening a shortcut makes the Kindle repaint its own screen, so wait before drawing over it.
 DELAY=${DELAY:-6}
 PIDFILE=${PIDFILE:-/tmp/bumblebee.pid}
+INPUT=${INPUT:-/dev/input/event*}
 FBINK=${FBINK:-$(command -v fbink || echo /mnt/us/libkh/bin/fbink)}
 
 battery() {
@@ -45,7 +47,7 @@ show() {
 }
 
 stop() {
-  [ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null
+  [ -f "$PIDFILE" ] && [ "$(cat "$PIDFILE")" != $$ ] && kill "$(cat "$PIDFILE")" 2>/dev/null
   rm -f "$PIDFILE"
   lipc-set-prop com.lab126.powerd preventScreenSaver 0
   initctl start lab126_gui >/dev/null 2>&1
@@ -78,7 +80,16 @@ case $1 in
     trap '' HUP
     sleep "$DELAY"
     initctl stop lab126_gui
-    loop
+    # The dashboard has its own process group (see start), so "kill 0" ends all of it and nothing else.
+    trap 'trap "" TERM; kill 0; stop; eips -c; eips 1 1 "Going back to your Kindle..."; exit' TERM
+    loop &
+    loop_pid=$!
+    sleep "$DELAY"
+    # The first touch or button press ends the dashboard. $INPUT is unquoted to expand the *.
+    for device in $INPUT; do
+      (dd if="$device" of=/dev/null bs=64 count=1 2>/dev/null && kill -TERM $$) &
+    done
+    wait "$loop_pid"
     ;;
   stop)
     stop

@@ -27,11 +27,16 @@ It has not been tried on a Kindle yet.
    If the battery number is tiny and in the top corner, the drawing tool (FBInk) was not found.
 6. When the test looks right, tap **Bumble Bee 2 - Start dashboard**. It downloads a new picture every hour.
 
-While the dashboard runs, the Kindle's own screens are switched off, so you can't tap anything.
-**To get out, hold the power button until the Kindle restarts** (about 40 seconds).
+While the dashboard runs, the Kindle's own screens are switched off.
+**Tap the X in the corner to get back** (a tap anywhere works). It takes a little while for the home page to return.
+If tapping does nothing, hold the power button until the Kindle restarts (about 40 seconds).
 Nothing starts by itself. While running, the Kindle stays awake, so the battery drains faster.
 
 Settings are in `config.sh`. The pictures are made by GitHub Actions and saved on the `screen` branch.
 To check the app on a computer, run `sh kindle-app/test.sh`.
+
+The news box is real in the Kindle pictures: a BBC UK headline, an IEEE Spectrum robotics or aerospace
+story, and weather warnings for South East England from [MeteoAlarm](https://meteoalarm.org). They update hourly.
+To check the feed reading, run `node news.js --test`.
 
 Fonts: VT323 and Press Start 2P. Their licences are in `fonts/`.
