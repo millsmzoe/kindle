@@ -28,17 +28,23 @@ export LEVEL=0; run test
 if grep -q -- ' -k ' "$T/calls"; then echo "FAIL: drew an empty bar"; exit 1; fi
 export FBINK="$T/none" LEVEL=80
 cp "$T/app/pictures/dash.png" "$T/before.png"
-run start; sleep 1; has 'preventScreenSaver 1'; has 'initctl stop lab126_gui'; has 'pictures/dash.png'
+run start; sleep 1; has 'preventScreenSaver 1'; has 'pictures/dash.png'; has 'pictures/dash.png'
 cmp "$T/before.png" "$T/app/pictures/dash.png"   # a failed download keeps the old picture
-pid=$(cat "$PIDFILE"); run stop; has 'preventScreenSaver 0'; has 'initctl start lab126_gui'
+pid=$(cat "$PIDFILE"); run stop; has 'preventScreenSaver 0'; 
 sleep 1
 # A finished process can linger as "Z" until the computer tidies it away.
 if ps -o stat= -p "$pid" | grep -qv Z; then echo "FAIL: still running after stop"; exit 1; fi
 # A touch ends the dashboard and brings the Kindle's screens back.
 run start; sleep 1; pid=$(cat "$PIDFILE"); : >"$T/calls"
 echo tap >"$INPUT"; sleep 1
-has 'initctl start lab126_gui'; has 'preventScreenSaver 0'
+has 'booklet.home'; has 'preventScreenSaver 0'
 if ps -o stat= -g "$pid" | grep -qv Z; then echo "FAIL: still running after a tap"; exit 1; fi
+
+# The Kindle's screens must never be switched off.
+if grep -q initctl "$T/app/bin/bee.sh"; then echo "FAIL: bee.sh touches the Kindle's screens"; exit 1; fi
+# It keeps redrawing, without flashing, so the home screen can't stay on top.
+sed -i 's/^REDRAW=.*/REDRAW=1/' "$T/app/config.sh"
+run start; sleep 3; has 'eips -g'; run stop
 
 # Each book-like shortcut must run a command that exists.
 for f in "$(dirname "$0")"/documents/*.sh; do

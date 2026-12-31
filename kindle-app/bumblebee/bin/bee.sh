@@ -1,8 +1,7 @@
 #!/bin/sh
 # Bumble Bee dashboard for a jailbroken Kindle. Usage: bee.sh test|start|stop
-# While the dashboard runs, the Kindle's own screens are switched off so they can't draw over it.
-# Tap the screen to get back. Nothing here starts by itself, so restarting the Kindle
-# (hold the power button) also always gets you out.
+# The Kindle's own screens stay on underneath, so the picture is redrawn often to stay on top.
+# Tap the screen to close it. Never switch those screens off: on a real Kindle they didn't come back.
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 . "$DIR/config.sh"
 # Opening a shortcut makes the Kindle repaint its own screen, so wait before drawing over it.
@@ -29,12 +28,17 @@ fetch() {
   fi
 }
 
+# "show" flashes the screen clean first; "show quiet" redraws without flashing.
 show() {
   level=$(battery) || level=
   name=dash.png
   [ -n "$level" ] && [ "$level" -le "$LOW_BATTERY" ] && name=dash-low.png
-  eips -c
-  eips -f -g "$DIR/pictures/$name"
+  if [ "$1" = quiet ]; then
+    eips -g "$DIR/pictures/$name"
+  else
+    eips -c
+    eips -f -g "$DIR/pictures/$name"
+  fi
   text=${level:+$level%}
   if [ -x "$FBINK" ]; then
     "$FBINK" -q -S 4 -X "$BATTERY_X" -Y "$BATTERY_Y" "${text:-?}"
@@ -50,7 +54,6 @@ stop() {
   [ -f "$PIDFILE" ] && [ "$(cat "$PIDFILE")" != $$ ] && kill "$(cat "$PIDFILE")" 2>/dev/null
   rm -f "$PIDFILE"
   lipc-set-prop com.lab126.powerd preventScreenSaver 0
-  initctl start lab126_gui >/dev/null 2>&1
 }
 
 # shortcut: the Kindle stays awake between refreshes, which uses more battery.
@@ -58,12 +61,16 @@ stop() {
 loop() {
   # Stop must also end the wait, not leave it running.
   trap 'kill $! 2>/dev/null; exit' TERM
-  sleep "$DELAY" & wait $!
   while :; do
     fetch dash.png
     fetch dash-low.png
     show
-    sleep "$REFRESH" & wait $!
+    waited=0
+    while [ "$waited" -lt "$REFRESH" ]; do
+      sleep "$REDRAW" & wait $!
+      waited=$((waited + REDRAW))
+      show quiet
+    done
   done
 }
 
@@ -72,29 +79,25 @@ case $1 in
   start)
     stop
     lipc-set-prop com.lab126.powerd preventScreenSaver 1
-    # A separate session, so switching off the Kindle's screens doesn't end the dashboard too.
+    # A separate session, so it outlives the shortcut and can be ended all at once.
     $(command -v setsid) sh "$DIR/bin/bee.sh" run >"$DIR/log.txt" 2>&1 </dev/null &
     echo $! >"$PIDFILE"
     ;;
   run)
     trap '' HUP
     sleep "$DELAY"
-    initctl stop lab126_gui
+    show
     # The dashboard has its own process group (see start), so "kill 0" ends all of it and nothing else.
-    trap 'trap "" TERM; kill 0; stop; eips -c; eips 1 1 "Going back to your Kindle..."; exit' TERM
+    trap 'trap "" TERM; kill 0; [ "$(cat "$PIDFILE" 2>/dev/null)" = $$ ] && stop; lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home; exit' TERM
     loop &
     loop_pid=$!
     sleep "$DELAY"
-    # The first touch or button press ends the dashboard. $INPUT is unquoted to expand the *.
+    # The first touch or button press closes the dashboard. $INPUT is unquoted to expand the *.
     for device in $INPUT; do
-      (dd if="$device" of=/dev/null bs=64 count=1 2>/dev/null && kill -TERM $$) &
+      (dd if="$device" of=/dev/null bs=64 count=1 2>/dev/null && echo "closed by $device" && kill -TERM $$) &
     done
     wait "$loop_pid"
     ;;
-  stop)
-    stop
-    eips -c
-    eips 1 1 "Bumble Bee stopped."
-    ;;
+  stop) stop ;;
   *) echo "usage: bee.sh test|start|stop"; exit 1 ;;
 esac
