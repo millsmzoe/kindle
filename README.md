@@ -23,6 +23,7 @@ It has not been tried on a Kindle yet.
 3. Plug the Kindle into your computer. Copy the folder `kindle-app/bumblebee` to the top level of the Kindle.
 4. Copy the three files inside `kindle-app/documents` into the Kindle's `documents` folder, then eject the Kindle.
 5. In the library, tap **Bumble Bee 1 - Test picture and battery**. This works without Wi-Fi.
+   The picture appears after about 6 seconds. Turn the Kindle's dark mode off first, or it shows in reverse.
    If the battery number is tiny and in the top corner, the drawing tool (FBInk) was not found.
 6. When the test looks right, tap **Bumble Bee 2 - Start dashboard**. It downloads a new picture every hour.
 
