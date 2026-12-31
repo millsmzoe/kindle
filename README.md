@@ -35,4 +35,8 @@ Nothing starts by itself. While running, the Kindle stays awake, so the battery 
 Settings are in `config.sh`. The pictures are made by GitHub Actions and saved on the `screen` branch.
 To check the app on a computer, run `sh kindle-app/test.sh`.
 
+The news box is real in the Kindle pictures: a BBC UK headline, an IEEE Spectrum robotics or aerospace
+story, and weather warnings for South East England from [MeteoAlarm](https://meteoalarm.org). They update hourly.
+To check the feed reading, run `node news.js --test`.
+
 Fonts: VT323 and Press Start 2P. Their licences are in `fonts/`.

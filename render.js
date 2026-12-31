@@ -5,19 +5,37 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const news = require('./news');
 
 (async () => {
   const out = process.argv[2] || 'kindle-app/bumblebee/pictures';
   const config = fs.readFileSync('kindle-app/bumblebee/config.sh', 'utf8');
   const setting = (name) => Number(config.match(new RegExp('^' + name + '=(\\d+)', 'm'))[1]);
   fs.mkdirSync(out, { recursive: true });
+  const lines = await news();
+  console.log(lines.join('\n'));
   const browser = await chromium.launch();
   // 536 x 724 at double size is the Paperwhite 4 screen, 1072 x 1448.
   const page = await browser.newPage({ viewport: { width: 536, height: 724 }, deviceScaleFactor: 2, timezoneId: 'Europe/London' });
   for (const low of [false, true]) {
     await page.goto('file://' + path.resolve('index.html'));
     await page.evaluate(() => document.fonts.ready);
-    const slot = await page.evaluate((low) => {
+    const slot = await page.evaluate(({ low, lines }) => {
+      // Real news replaces the examples, two lines at most each. textContent: feeds are other people's words.
+      const list = document.querySelector('ul');
+      list.parentNode.querySelector('h2').textContent = 'NEWS & WARNINGS \u00b7 ' + new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+      list.querySelectorAll('li').forEach((li, i) => {
+        li.innerHTML = '<div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px"></div>';
+        li.firstChild.textContent = lines[i];
+        li.style.padding = '3px 0';
+      });
+      const credit = document.createElement('div');
+      credit.textContent = 'Warnings: MeteoAlarm';
+      credit.style.cssText = 'font-size:13px;text-align:right';
+      list.parentNode.appendChild(credit);
+      // Make room: the other boxes give up a little padding.
+      document.querySelectorAll('.box').forEach((box) => { box.style.paddingTop = box.style.paddingBottom = '5px'; });
+      document.querySelector('.top td[align=center]').textContent = '* ONLY NEWS IS REAL *';
       // A picture can't be tapped, so no button.
       document.querySelector('.listen').style.visibility = 'hidden';
       // It can't keep time either, so the corner holds the close button instead.
@@ -34,7 +52,7 @@ const assert = require('assert');
       // 3px border and 2px padding on each side.
       const bar = { BAR_X: (icon.left + 5) * 2, BAR_Y: (icon.top + 5) * 2, BAR_WIDTH: (icon.width - 10) * 2, BAR_HEIGHT: (icon.height - 10) * 2 };
       return { bar, x: r.left * 2, y: (r.top + r.height / 2) * 2, height: document.body.scrollHeight };
-    }, low);
+    }, { low, lines });
     assert(slot.height <= 724, 'page is too tall for the screen: ' + slot.height);
     assert(Math.abs(setting('BATTERY_X') - slot.x) <= 12 && Math.abs(setting('BATTERY_Y') + 16 - slot.y) <= 12,
       'set BATTERY_X=' + Math.round(slot.x) + ' BATTERY_Y=' + Math.round(slot.y - 16) + ' in config.sh');

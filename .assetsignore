@@ -7,6 +7,7 @@ wrangler.jsonc
 README.md
 kindle-app
 render.js
+news.js
 .github
 .gitattributes
 node_modules
