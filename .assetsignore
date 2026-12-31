@@ -9,6 +9,7 @@ kindle-app
 render.js
 news.js
 song.js
+weather.js
 .github
 .gitattributes
 node_modules

@@ -1,4 +1,5 @@
 // Song of the day for the Kindle picture. Self-check: node song.js --test
+const { createHash } = require('crypto');
 // Zoe's public playlists (spotify.com/user/tsd7bb8uida65t3dkplxbsfor). Add new playlist ids here.
 const PLAYLISTS = `5dtx75ocX6m5xynWMI0CeI 1NMrisYPFH46a2NsHCqAEP 2dhM8AqCAowpQFkAMS7Edq 72ZI226ocre5ZT5W6GNBbo
 74S8iu8H7jwBtPPzWzf5JZ 6nBSp4LhyQxewPu6bHD3WS 0YWihImU3GUJA9MQ63oNMM 0NzbPMTWk0bcxuH4NDSB78 0gnZ3whXYxPT5ir0ZhzGCx
@@ -72,8 +73,9 @@ function pick(own, date) {
   const day = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(date)) / 864e5;
   const mine = day % 2 === 0 && own.length > 0;
   const list = mine ? own : SIMILAR;
-  // The big prime jumps around the list instead of playing one playlist in order.
-  return { ...list[(Math.floor(day / 2) * 7919) % list.length], from: mine ? 'YOUR PLAYLISTS' : 'NEW FOR YOU' };
+  // A scrambled score per song per day: the pick only moves if that song goes, not when one playlist fails to load.
+  const score = (s) => createHash('md5').update(s.id + day).digest('hex');
+  return { ...list.reduce((best, s) => (score(s) < score(best) ? s : best)), from: mine ? 'YOUR PLAYLISTS' : 'NEW FOR YOU' };
 }
 
 // Never throws: with no playlists it picks from the new songs.
