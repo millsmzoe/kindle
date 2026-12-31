@@ -27,6 +27,8 @@ const news = require('./news');
       list.querySelectorAll('li').forEach((li, i) => {
         li.innerHTML = '<div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px"></div>';
         li.firstChild.textContent = lines[i];
+        // Fixed heights, so a short headline can't move the battery out from under the Kindle's number.
+        li.firstChild.style.cssText += ';line-height:18px;height:' + (i < 2 ? 36 : 18) + 'px';
         li.style.padding = '3px 0';
       });
       const credit = document.createElement('div');
