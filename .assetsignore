@@ -8,6 +8,7 @@ README.md
 kindle-app
 render.js
 news.js
+song.js
 .github
 .gitattributes
 node_modules

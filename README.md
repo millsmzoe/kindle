@@ -39,4 +39,8 @@ The news box is real in the Kindle pictures: a BBC UK headline, an IEEE Spectrum
 story, and weather warnings for South East England from [MeteoAlarm](https://meteoalarm.org). They update hourly.
 To check the feed reading, run `node news.js --test`.
 
+The song of the day is real too. Every other day it is a song from Zoe's public Spotify playlists,
+and in between it is a new one picked to match them. Scan the code on the screen with the search
+camera in the Spotify app to play it. The playlists and the new songs are listed in `song.js`.
+
 Fonts: VT323 and Press Start 2P. Their licences are in `fonts/`.
